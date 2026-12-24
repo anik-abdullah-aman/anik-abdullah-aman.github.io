@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Portfolio Viewer</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #f2f2f2;
+      color: #231f20;
+      font-family: Arial, sans-serif;
+    }
+
+    .viewer {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .toolbar {
+      width: 100%;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 9px 12px;
+      background: #fff;
+      border-bottom: 1px solid #d5d5d5;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    button {
+      border: 1.5px solid #231f20;
+      border-radius: 4px;
+      background: #fff;
+      color: #231f20;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: #231f20;
+      color: #fff;
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    #pageInfo {
+      min-width: 90px;
+      text-align: center;
+      font-family: monospace;
+      font-size: 13px;
+    }
+
+    .open-pdf {
+      margin-left: 8px;
+      color: #231f20;
+      font-size: 12px;
+      font-weight: bold;
+      text-decoration: underline;
+      white-space: nowrap;
+    }
+
+    .page-area {
+      width: 100%;
+      padding: 22px 12px 35px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: auto;
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      background: white;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.13);
+    }
+
+    #status {
+      padding: 35px 15px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .toolbar {
+        gap: 6px;
+        padding: 8px 5px;
+      }
+
+      button {
+        padding: 7px 9px;
+        font-size: 11px;
+      }
+
+      #pageInfo {
+        min-width: 72px;
+        font-size: 11px;
+      }
+
+      .open-pdf {
+        margin-left: 3px;
+        font-size: 11px;
+      }
+
+      .page-area {
+        padding: 12px 5px 25px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="viewer">
+
+    <div class="toolbar">
+      <button id="prev" disabled>PREV</button>
+
+      <span id="pageInfo">Page 1 / ...</span>
+
+      <button id="next" disabled>NEXT</button>
+
+      <button id="zoomOut">−</button>
+      <button id="zoomIn">+</button>
+
+      <a
+        class="open-pdf"
+        href="/Anik%20Abdullah%20AMAN_Portfolio.pdf"
+        target="_blank"
+        rel="noopener"
+      >OPEN PDF ↗</a>
+    </div>
+
+    <div class="page-area">
+      <div id="status">Loading portfolio...</div>
+      <canvas id="pdfCanvas" hidden></canvas>
+    </div>
+
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <script>
+    const PDF_URL = "/Anik%20Abdullah%20AMAN_Portfolio.pdf";
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    const canvas = document.getElementById("pdfCanvas");
+    const context = canvas.getContext("2d");
+    const status = document.getElementById("status");
+
+    const prevButton = document.getElementById("prev");
+    const nextButton = document.getElementById("next");
+    const zoomInButton = document.getElementById("zoomIn");
+    const zoomOutButton = document.getElementById("zoomOut");
+    const pageInfo = document.getElementById("pageInfo");
+
+    let pdfDocument = null;
+    let currentPage = 1;
+    let zoom = 1;
+    let rendering = false;
+    let pendingPage = null;
+
+    function updateControls() {
+      pageInfo.textContent =
+        "Page " + currentPage + " / " + pdfDocument.numPages;
+
+      prevButton.disabled = currentPage <= 1;
+      nextButton.disabled = currentPage >= pdfDocument.numPages;
+    }
+
+    async function renderPage(pageNumber) {
+      if (rendering) {
+        pendingPage = pageNumber;
+        return;
+      }
+
+      rendering = true;
+
+      try {
+        const page = await pdfDocument.getPage(pageNumber);
+
+        const availableWidth =
+          document.querySelector(".page-area").clientWidth - 24;
+
+        const baseViewport = page.getViewport({ scale: 1 });
+
+        const fitScale = Math.min(
+          availableWidth / baseViewport.width,
+          1.5
+        );
+
+        const viewport = page.getViewport({
+          scale: fitScale * zoom
+        });
+
+        const pixelRatio = window.devicePixelRatio || 1;
+
+        canvas.width = Math.floor(viewport.width * pixelRatio);
+        canvas.height = Math.floor(viewport.height * pixelRatio);
+
+        canvas.style.width = viewport.width + "px";
+        canvas.style.height = viewport.height + "px";
+
+        context.setTransform(
+          pixelRatio, 0, 0, pixelRatio, 0, 0
+        );
+
+        canvas.hidden = false;
+        status.hidden = true;
+
+        await page.render({
+          canvasContext: context,
+          viewport: viewport
+        }).promise;
+
+        currentPage = pageNumber;
+        updateControls();
+
+      } catch (error) {
+        console.error("PDF rendering error:", error);
+        status.hidden = false;
+        status.textContent = "Unable to render this page. Please refresh.";
+      }
+
+      rendering = false;
+
+      if (pendingPage !== null) {
+        const nextPage = pendingPage;
+        pendingPage = null;
+        renderPage(nextPage);
+      }
+    }
+
+    prevButton.addEventListener("click", function () {
+      if (currentPage > 1) {
+        renderPage(currentPage - 1);
+      }
+    });
+
+    nextButton.addEventListener("click", function () {
+      if (currentPage < pdfDocument.numPages) {
+        renderPage(currentPage + 1);
+      }
+    });
+
+    zoomInButton.addEventListener("click", function () {
+      zoom = Math.min(zoom + 0.15, 2.5);
+      renderPage(currentPage);
+    });
+
+    zoomOutButton.addEventListener("click", function () {
+      zoom = Math.max(zoom - 0.15, 0.5);
+      renderPage(currentPage);
+    });
+
+    window.addEventListener("resize", function () {
+      if (pdfDocument) {
+        renderPage(currentPage);
+      }
+    });
+
+    pdfjsLib.getDocument(PDF_URL).promise
+      .then(function (pdf) {
+        pdfDocument = pdf;
+        renderPage(1);
+      })
+      .catch(function (error) {
+        console.error("PDF loading error:", error);
+        status.textContent =
+          "Could not load the portfolio PDF. Please check the PDF file path.";
+      });
+  </script>
+</body>
+</html>

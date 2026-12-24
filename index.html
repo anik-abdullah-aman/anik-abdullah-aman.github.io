@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en"
   data-ws-project="da1d3466-7c14-49ae-8f6f-729457b8ce5e"
@@ -7,6 +8,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <meta property="og:url" content="https://anik-abdullah-aman.github.io/">
+  <meta property="og:title" content="Anik Abdullah Aman">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Anik Abdullah Aman">
+
+  <meta name="description" content="Anik Abdullah Aman - Portfolio and visual design work.">
+  <meta property="og:description" content="Anik Abdullah Aman - Portfolio and visual design work.">
+
+  <title>Anik Abdullah Aman</title>
 
   <link rel="stylesheet" type="text/css"
     href="/assets/static/app_generated_index-6937cd5a.416JXSLE.css">
@@ -23,19 +34,7 @@
   <link rel="preload" href="/assets/LTYPE_iD65FoTNh2yoVevYRNmyr.TTF" as="font" crossorigin="anonymous">
   <link rel="preload" href="/assets/consolab_lvVQeEwGAmg_Izo0x2KY9.ttf" as="font" crossorigin="anonymous">
 
-  <meta property="og:url" content="https://anik-abdullah-aman.github.io/">
-  <meta property="og:title" content="Anik Abdullah Aman">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Anik Abdullah Aman">
-
-  <meta name="description" content="Anik Abdullah Aman - Portfolio and visual design work.">
-  <meta property="og:description" content="Anik Abdullah Aman - Portfolio and visual design work.">
-
-  <title>Anik Abdullah Aman</title>
-
   <style>
-    /* Existing global styles */
-
     p {
       margin: 0;
     }
@@ -204,11 +203,11 @@
 
               <div class="portfolio-toolbar">
 
-                <button id="prev-page" aria-label="Previous page">←</button>
+                <button id="prev-page" aria-label="Previous page" disabled>←</button>
 
                 <span id="page-count">Loading...</span>
 
-                <button id="next-page" aria-label="Next page">→</button>
+                <button id="next-page" aria-label="Next page" disabled>→</button>
 
                 <button id="zoom-out" aria-label="Zoom out">−</button>
 
@@ -268,29 +267,35 @@
       const ctx = canvas.getContext('2d');
       const pageCount = document.getElementById('page-count');
 
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-      let pdfDoc;
-      let pageNum = 1;
-      let scale = 1.5;
-      let renderTask = null;
-
       const prevButton = document.getElementById('prev-page');
       const nextButton = document.getElementById('next-page');
       const zoomInButton = document.getElementById('zoom-in');
       const zoomOutButton = document.getElementById('zoom-out');
 
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+      let pdfDoc = null;
+      let pageNum = 1;
+      let scale = 1.5;
+      let renderTask = null;
+
       async function renderPage(num) {
 
         if (renderTask) {
-          renderTask.cancel();
+          try {
+            renderTask.cancel();
+            await renderTask.promise;
+          } catch (error) {
+            if (error.name !== 'RenderingCancelledException') {
+              console.error(error);
+            }
+          }
           renderTask = null;
         }
 
         try {
           const page = await pdfDoc.getPage(num);
-
           const viewport = page.getViewport({ scale });
 
           canvas.width = viewport.width;
@@ -309,15 +314,19 @@
           nextButton.disabled = num === pdfDoc.numPages;
 
         } catch (error) {
-
           if (error.name !== 'RenderingCancelledException') {
             console.error('Page rendering error:', error);
           }
-
+        } finally {
+          renderTask = null;
         }
       }
 
       try {
+
+        if (typeof pdfjsLib === 'undefined') {
+          throw new Error('PDF.js failed to load.');
+        }
 
         pdfDoc = await pdfjsLib.getDocument(pdfUrl).promise;
 
@@ -340,8 +349,10 @@
         };
 
         zoomInButton.onclick = async () => {
-          scale += 0.2;
-          await renderPage(pageNum);
+          if (scale < 3) {
+            scale += 0.2;
+            await renderPage(pageNum);
+          }
         };
 
         zoomOutButton.onclick = async () => {
@@ -354,7 +365,6 @@
       } catch (error) {
 
         pageCount.textContent = 'Unable to load portfolio';
-
         console.error('PDF loading error:', error);
 
       }
@@ -362,46 +372,6 @@
     });
   </script>
 
-  <!-- ORIGINAL SITE SCRIPTS -->
-
-  <script id="vike_pageContext" type="application/json">
-    {
-      "_urlRewrite": null,
-      "pageId": "/pages/index",
-      "routeParams": {},
-      "data": {
-        "url": "https://url/",
-        "system": {
-          "params": {},
-          "search": {},
-          "origin": "https://url",
-          "pathname": "/"
-        },
-        "resources": {},
-        "pageMeta": {
-          "title": "Visual Designer",
-          "description": "Visual designer that will create a strong, memorable brand with a custom design that brings your vision to life and engages your audience.",
-          "excludePageFromSearch": false,
-          "language": "!undefined",
-          "socialImageAssetName": "!undefined",
-          "socialImageUrl": "!undefined",
-          "status": "!undefined",
-          "redirect": "!undefined",
-          "content": "!undefined",
-          "custom": []
-        }
-      }
-    }
-  </script>
-
-  <script id="vike_globalContext" type="application/json">{}</script>
-
-  <script src="/assets/entries/entry-server-routing.ZSrDHxog.js"
-    type="module" async></script>
-
-  <link rel="modulepreload"
-    href="/assets/entries/pages_index.BxobYKGi.js"
-    as="script" type="text/javascript">
-
 </body>
 </html>
+```

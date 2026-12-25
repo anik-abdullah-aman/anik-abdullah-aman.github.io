@@ -34,8 +34,6 @@
   <title>Anik Abdullah Aman</title>
 
   <style>
-    /* Existing global styles */
-
     p {
       margin: 0;
     }
@@ -43,8 +41,6 @@
     * {
       scroll-behavior: smooth;
     }
-
-    /* Portfolio viewer */
 
     .portfolio-container {
       width: 100%;
@@ -54,51 +50,13 @@
       box-sizing: border-box;
     }
 
-    .portfolio-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 24px;
-      font-family: inherit;
-      font-size: 13px;
-    }
-
-    .portfolio-toolbar button,
-    .portfolio-toolbar a {
-      background: white;
-      color: #231f20;
-      border: 1px solid #231f20;
-      border-radius: 3px;
-      padding: 7px 11px;
-      font: inherit;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    .portfolio-toolbar button:hover,
-    .portfolio-toolbar a:hover {
-      background: #231f20;
-      color: white;
-    }
-
-    .portfolio-toolbar button:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .portfolio-page {
-      width: 100%;
-      display: flex;
-      justify-content: center;
-    }
-
-    #pdf-render {
+    .portfolio-viewer {
       display: block;
       width: 100%;
-      height: auto;
-      border: 1px solid #231f20;
+      height: 92vh;
+      min-height: 750px;
+      border: none;
+      background: #f2f2f2;
     }
 
     @media (max-width: 600px) {
@@ -107,9 +65,9 @@
         padding: 0 10px;
       }
 
-      .portfolio-toolbar {
-        gap: 6px;
-        font-size: 11px;
+      .portfolio-viewer {
+        height: 85vh;
+        min-height: 600px;
       }
     }
   </style>
@@ -202,28 +160,12 @@
 
             <div class="portfolio-container">
 
-              <div class="portfolio-toolbar">
-
-                <button id="prev-page" aria-label="Previous page">←</button>
-
-                <span id="page-count">Loading...</span>
-
-                <button id="next-page" aria-label="Next page">→</button>
-
-                <button id="zoom-out" aria-label="Zoom out">−</button>
-
-                <button id="zoom-in" aria-label="Zoom in">+</button>
-
-                <a href="/Anik%20Abdullah%20AMAN_Portfolio.pdf"
-                  target="_blank" rel="noopener">
-                  OPEN PDF ↗
-                </a>
-
-              </div>
-
-              <div class="portfolio-page">
-                <canvas id="pdf-render"></canvas>
-              </div>
+              <iframe
+                class="portfolio-viewer"
+                src="/viewer.html"
+                title="Anik Abdullah Aman Portfolio"
+                loading="eager">
+              </iframe>
 
             </div>
 
@@ -254,113 +196,6 @@
     </footer>
 
   </div>
-
-  <!-- PDF.JS -->
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', async () => {
-
-      const pdfUrl = '/Anik%20Abdullah%20AMAN_Portfolio.pdf';
-
-      const canvas = document.getElementById('pdf-render');
-      const ctx = canvas.getContext('2d');
-      const pageCount = document.getElementById('page-count');
-
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-      let pdfDoc;
-      let pageNum = 1;
-      let scale = 1.5;
-      let renderTask = null;
-
-      const prevButton = document.getElementById('prev-page');
-      const nextButton = document.getElementById('next-page');
-      const zoomInButton = document.getElementById('zoom-in');
-      const zoomOutButton = document.getElementById('zoom-out');
-
-      async function renderPage(num) {
-
-        if (renderTask) {
-          renderTask.cancel();
-          renderTask = null;
-        }
-
-        try {
-          const page = await pdfDoc.getPage(num);
-
-          const viewport = page.getViewport({ scale });
-
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-
-          renderTask = page.render({
-            canvasContext: ctx,
-            viewport: viewport
-          });
-
-          await renderTask.promise;
-
-          pageCount.textContent = `${num} / ${pdfDoc.numPages}`;
-
-          prevButton.disabled = num === 1;
-          nextButton.disabled = num === pdfDoc.numPages;
-
-        } catch (error) {
-
-          if (error.name !== 'RenderingCancelledException') {
-            console.error('Page rendering error:', error);
-          }
-
-        }
-      }
-
-      try {
-
-        pdfDoc = await pdfjsLib.getDocument(pdfUrl).promise;
-
-        pageCount.textContent = `1 / ${pdfDoc.numPages}`;
-
-        await renderPage(pageNum);
-
-        prevButton.onclick = async () => {
-          if (pageNum > 1) {
-            pageNum--;
-            await renderPage(pageNum);
-          }
-        };
-
-        nextButton.onclick = async () => {
-          if (pageNum < pdfDoc.numPages) {
-            pageNum++;
-            await renderPage(pageNum);
-          }
-        };
-
-        zoomInButton.onclick = async () => {
-          scale += 0.2;
-          await renderPage(pageNum);
-        };
-
-        zoomOutButton.onclick = async () => {
-          if (scale > 0.6) {
-            scale -= 0.2;
-            await renderPage(pageNum);
-          }
-        };
-
-      } catch (error) {
-
-        pageCount.textContent = 'Unable to load portfolio';
-
-        console.error('PDF loading error:', error);
-
-      }
-
-    });
-  </script>
 
   <!-- ORIGINAL SITE SCRIPTS -->
 

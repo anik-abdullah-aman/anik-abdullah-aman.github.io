@@ -137,7 +137,7 @@
       function mountPortfolioViewer() {
         const placeholder = Array.from(document.querySelectorAll("p.w-paragraph"))
           .find(function (p) {
-            return p.textContent.trim() === "Coming soon!";
+            return p.textContent.trim() === "loading...";
           });
 
         if (!placeholder) return false;

@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Showcase | Anik Abdullah Aman</title>
+
+  <!-- Same stylesheet and fonts as the homepage -->
+  <link rel="stylesheet" type="text/css"
+    href="/assets/static/app_generated_index-6937cd5a.416JXSLE.css">
+
+  <style>
+    body.w-body {
+      white-space: normal;
+      margin: 0;
+      background: #fff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Navigation button styling from homepage */
+    .nav-button {
+      display: inline-block !important;
+      background-color: #ffffff !important;
+      color: #231f20 !important;
+      border: 2px solid #231f20 !important;
+      border-radius: 5px !important;
+      padding: 4px 8px !important;
+      font-weight: bold !important;
+      text-transform: uppercase !important;
+      text-decoration: none !important;
+      box-shadow: 2px 2px 0px 0px #231f20 !important;
+      transition: transform 0s, background-color 0.1s ease-in-out !important;
+    }
+
+    .nav-button:hover {
+      transform: translate(1px, 1px) !important;
+      box-shadow: 0px 0px 0px 0px #231f20 !important;
+      background-color: #231f20 !important;
+      color: #ffffff !important;
+    }
+
+    /* Showcase grid */
+    .showcase-container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 30px auto 80px;
+      padding: 0 20px;
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .project-tile {
+      appearance: none;
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 12px;
+      border: 1px solid transparent;
+      border-radius: 0;
+      background: #fff;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .project-tile:hover,
+    .project-tile:focus-visible {
+      outline: 1px solid #231f20;
+      outline-offset: -1px;
+    }
+
+    .project-tile img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .empty-message {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 70px 20px;
+      font-size: 14px;
+      color: #777;
+    }
+
+    /* Project gallery overlay */
+    .gallery-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.98);
+      padding: 30px 20px 60px;
+    }
+
+    .gallery-overlay.open {
+      display: block;
+    }
+
+    .gallery-inner {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .gallery-topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .gallery-close {
+      border: 1px solid #231f20;
+      background: white;
+      color: #231f20;
+      padding: 7px 12px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .gallery-close:hover {
+      background: #231f20;
+      color: white;
+    }
+
+    .gallery-image-area {
+      position: relative;
+      width: 100%;
+      height: min(68vh, 700px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #fff;
+    }
+
+    .gallery-image {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .gallery-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 1px solid #231f20;
+      background: rgba(255, 255, 255, 0.9);
+      color: #231f20;
+      width: 38px;
+      height: 38px;
+      cursor: pointer;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gallery-arrow:hover {
+      background: #231f20;
+      color: white;
+    }
+
+    .gallery-prev {
+      left: 0;
+    }
+
+    .gallery-next {
+      right: 0;
+    }
+
+    .gallery-counter {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: #777;
+    }
+
+    /* Project description: vertically below image */
+    .project-description {
+      max-width: 700px;
+      margin: 35px auto 0;
+      text-align: left;
+      color: #231f20;
+    }
+
+    .project-description h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      font-weight: bold;
+    }
+
+    .project-description p {
+      margin: 5px 0;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .project-description .project-summary {
+      margin-top: 16px;
+    }
+
+    @media (max-width: 800px) {
+      .showcase-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .showcase-container {
+        padding: 0 10px;
+        margin-top: 20px;
+      }
+
+      .showcase-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .project-tile {
+        padding: 8px;
+      }
+
+      .gallery-overlay {
+        padding: 15px 12px 40px;
+      }
+
+      .gallery-image-area {
+        height: 55vh;
+      }
+
+      .project-description {
+        margin-top: 25px;
+      }
+    }
+  </style>
+</head>
+
+<body class="w-body">
+
+  <!-- HEADER: same as homepage -->
+  <div class="w-element copqmak cqlaijg c14zrzu7 ch7qzpx c8x4o7e c1b60xtq c16w2gui">
+
+    <a class="w-element cauqto8 cuj80l1 c96oe7o c7rvndl c1ueiibn c11pm1bh c1l9aav8 c1yitbim c9x8t55"
+      href="/">
+      <img
+        class="w-image c1afhx0q c1coczdz c57idyp c10hlt5j c9bwjp6"
+        alt="Anik Abdullah Aman"
+        sizes="(min-width: 1280px) 50vw, 100vw"
+        src="/assets/Logo_ZL-nYCqYp4X1XcZhmlmpP.gif"
+        decoding="async"
+        loading="eager">
+    </a>
+
+    <div class="w-element cauqto8 c1afhx0q c1f64byh cob4r9p ch7qzpx c8x4o7e c1b60xtq c1qyy4dh ct02u4h cd8y3mp c12sm2j2 cvc2qfz c1v5duvk c11pm1bh c1l9aav8 c16w2gui">
+
+      <a class="w-element cir85gx c1afhx0q c150vpwe c22g687 co8q4y2 c11dowh9 cq3onfr cu3kim0 c15a6z8g cvwjgqt c135vpv5 c8xita1 c13ftgcq c12hrzug c1lhq18o c10h6j3f c1rgho5c"
+        href="/">
+        <b class="w-element">ANIK</b><br>
+        <b class="w-element">ABDULLAH</b><br>
+        <b class="w-element">AMAN</b>
+      </a>
+
+    </div>
+  </div>
+
+  <div class="w-box">
+
+    <!-- NAVIGATION -->
+    <nav class="w-box c1357293 c9jnjeu c5tmc3l c1ldum37 czr2pxy c155uc7w cry9bxc c1lxiyww c8x4o7e c1b60xtq ct02u4h c1qyy4dh cup9vyi c1n5d942 co8q4y2 cgn90jy cqlaijg c14zrzu7 ch7qzpx c1y4fwd4 c14yifpe c113k288 c6hjwpc">
+
+      <div class="w-box csru8nn c1lxiyww c1qyy4dh ct02u4h c10zkoym ct8c5y2 c16w2gui c5m8ase cqeb86t c8wasaw c1ku71hl c1u4x7zi c11gtnyo calc9b7 ctf8nym c17l6bd6 c1y4fwd4 ce07h1k cp9u5qc cqqvwpj c67xcc3">
+
+        <a class="w-link c1diw652 cld4m44 c135vpv5 c1e9wxra c1c9nyn co9inq6 c18nx7en c13zjl4p c1kz4bsi cy8j7mm c1hwbdwo c10mz0pn ce0hv1n cfolpvl c1por3pp cnrccz7 c4xiv5e c12q7yv3 c1pn4vw7 cczo11 c1tnvyeo c1pm51o8 c1vh8w5x c1t93ejs c18knjwi cl60rel czukzo6 c12wcyun c37iedd ccrut73 coe3l7j c8hopgl chqynim c188kn0q ck49ci0 c17149ff c13iinai nav-button"
+          href="/">
+          PROJECTS
+        </a>
+
+        <a aria-current="page"
+          class="w-link c1diw652 cld4m44 c135vpv5 c1e9wxra c1c9nyn co9inq6 c18nx7en c13zjl4p c16w2gui cl60rel czukzo6 c1f2c285 ck49ci0 c13iinai c17149ff nav-button active"
+          href="/showcase.html">
+          SHOWCASE
+        </a>
+
+        <a class="w-link c1diw652 cld4m44 c135vpv5 c1e9wxra c1c9nyn co9inq6 c18nx7en c13zjl4p cl60rel czukzo6 c1f2c285 ck49ci0 c13iinai c17149ff nav-button"
+          href="#">
+          INFO/CV
+        </a>
+
+      </div>
+    </nav>
+
+    <!-- SHOWCASE GRID -->
+    <main class="showcase-container">
+      <div class="showcase-grid" id="showcaseGrid">
+        <div class="empty-message">Loading projects...</div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- PROJECT GALLERY -->
+  <div class="gallery-overlay" id="galleryOverlay" aria-hidden="true">
+
+    <div class="gallery-inner">
+
+      <div class="gallery-topbar">
+        <button class="gallery-close" id="galleryClose" type="button">
+          CLOSE ✕
+        </button>
+      </div>
+
+      <div class="gallery-image-area">
+
+        <button class="gallery-arrow gallery-prev" id="galleryPrev"
+          type="button" aria-label="Previous image">
+          ‹
+        </button>
+
+        <img class="gallery-image" id="galleryImage" src="" alt="">
+
+        <button class="gallery-arrow gallery-next" id="galleryNext"
+          type="button" aria-label="Next image">
+          ›
+        </button>
+
+      </div>
+
+      <div class="gallery-counter" id="galleryCounter"></div>
+
+      <div class="project-description" id="projectDescription"></div>
+
+    </div>
+  </div>
+
+  <script>
+    const grid = document.getElementById("showcaseGrid");
+    const overlay = document.getElementById("galleryOverlay");
+    const galleryImage = document.getElementById("galleryImage");
+    const galleryCounter = document.getElementById("galleryCounter");
+    const description = document.getElementById("projectDescription");
+
+    let projects = [];
+    let currentProject = 0;
+    let currentImage = 0;
+
+    function imagePath(path) {
+      if (!path) return "";
+      if (path.startsWith("http://") ||
+          path.startsWith("https://") ||
+          path.startsWith("/")) {
+        return path;
+      }
+      return "/gallery/" + path;
+    }
+
+    function addText(parent, tag, value, className) {
+      if (!value) return;
+
+      const element = document.createElement(tag);
+      element.textContent = value;
+
+      if (className) {
+        element.className = className;
+      }
+
+      parent.appendChild(element);
+    }
+
+    function renderProjects() {
+      grid.innerHTML = "";
+
+      if (!projects.length) {
+        grid.innerHTML =
+          '<div class="empty-message">Selected work will appear here.</div>';
+        return;
+      }
+
+      projects.forEach((project, index) => {
+        const tile = document.createElement("button");
+        tile.className = "project-tile";
+        tile.type = "button";
+        tile.setAttribute("aria-label", "Open " + (project.title || "project"));
+
+        const thumbnail = document.createElement("img");
+        thumbnail.src = imagePath(
+          project.thumbnail || (project.images && project.images[0])
+        );
+        thumbnail.alt = project.title || "Project image";
+        thumbnail.loading = "lazy";
+
+        tile.appendChild(thumbnail);
+        tile.addEventListener("click", () => openProject(index));
+
+        grid.appendChild(tile);
+      });
+    }
+
+    function openProject(index) {
+      currentProject = index;
+      currentImage = 0;
+
+      overlay.classList.add("open");
+      overlay.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+
+      showGalleryImage();
+    }
+
+    function showGalleryImage() {
+      const project = projects[currentProject];
+      if (!project || !project.images || !project.images.length) return;
+
+      const images = project.images;
+      currentImage = (currentImage + images.length) % images.length;
+
+      galleryImage.src = imagePath(images[currentImage]);
+      galleryImage.alt = project.title || "Project image";
+
+      galleryCounter.textContent =
+        (currentImage + 1) + " / " + images.length;
+
+      description.innerHTML = "";
+
+      addText(description, "h2", project.title);
+      addText(description, "p", project.year);
+      addText(description, "p", project.location);
+      addText(description, "p", project.client);
+      addText(description, "p", project.role);
+      addText(description, "p", project.description, "project-summary");
+
+      document.getElementById("galleryPrev").style.display =
+        images.length > 1 ? "flex" : "none";
+
+      document.getElementById("galleryNext").style.display =
+        images.length > 1 ? "flex" : "none";
+    }
+
+    function closeGallery() {
+      overlay.classList.remove("open");
+      overlay.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      galleryImage.src = "";
+    }
+
+    document.getElementById("galleryClose")
+      .addEventListener("click", closeGallery);
+
+    document.getElementById("galleryPrev")
+      .addEventListener("click", () => {
+        currentImage--;
+        showGalleryImage();
+      });
+
+    document.getElementById("galleryNext")
+      .addEventListener("click", () => {
+        currentImage++;
+        showGalleryImage();
+      });
+
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) {
+        closeGallery();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (!overlay.classList.contains("open")) return;
+
+      if (event.key === "Escape") closeGallery();
+
+      if (event.key === "ArrowLeft") {
+        currentImage--;
+        showGalleryImage();
+      }
+
+      if (event.key === "ArrowRight") {
+        currentImage++;
+        showGalleryImage();
+      }
+    });
+
+    async function loadProjects() {
+      try {
+        const response = await fetch("/gallery/images.json");
+
+        if (!response.ok) {
+          throw new Error("Could not load project list.");
+        }
+
+        projects = await response.json();
+
+        // Ignore projects that do not yet have images
+        projects = projects.filter(project =>
+          Array.isArray(project.images) && project.images.length > 0
+        );
+
+        renderProjects();
+
+      } catch (error) {
+        grid.innerHTML =
+          '<div class="empty-message">Could not load projects. Please check the gallery data file.</div>';
+      }
+    }
+
+    loadProjects();
+  </script>
+
+</body>
+</html>

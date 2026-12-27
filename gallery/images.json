@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "title": "Leguna",
+    "thumbnail": "images/leguna.webp",
+    "images": ["images/leguna.webp"]
+  },
+  {
+    "title": "Sleeping Dogs",
+    "thumbnail": "images/sleeping_dogs.webp",
+    "images": ["images/sleeping_dogs.webp"]
+  }
+]
